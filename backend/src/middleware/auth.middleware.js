@@ -1,4 +1,3 @@
-
 import jwt from "jsonwebtoken";
 import * as authService from "../modules/auth/auth.service.js";
 

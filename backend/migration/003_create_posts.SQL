@@ -16,7 +16,7 @@ CREATE TABLE posts (
   -- Nullable so drafts can exist without a category;
   -- required before publishing (see CHECK below).
   -- Categories are retired with is_active, never deleted.
-  category_id UUID
+  category_id UUID  NOT NULL
     REFERENCES categories(category_id) ON DELETE RESTRICT,
 
   title VARCHAR(255) NOT NULL,
@@ -24,24 +24,19 @@ CREATE TABLE posts (
     CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   content JSONB NOT NULL,
   content_text TEXT NOT NULL,
-  cover_image_url TEXT,
-
+  cover_image_url TEXT NOT NULL
+    CHECK (BTRIM(cover_image_url) <> ''),
   status VARCHAR(20) NOT NULL DEFAULT 'draft'
     CHECK (status IN ('draft', 'published', 'archived')),
-
-published_at TIMESTAMPTZ NULL,
+  is_featured BOOLEAN NOT NULL DEFAULT false,
+  published_at TIMESTAMPTZ NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ NULL,
+)
 
-  CONSTRAINT posts_published_requires_category
-    CHECK (status <> 'published' OR category_id IS NOT NULL)
-);
-
--- Unique slug among non-deleted posts
-CREATE UNIQUE INDEX posts_slug_unique_idx
-ON posts (slug)
-WHERE deleted_at IS NULL;
+-- Unique slug among posts
+CREATE UNIQUE INDEX posts_slug_unique_idx ON posts (slug);
 
 -- "My posts" dashboard (author + status, newest first)
 CREATE INDEX posts_author_status_created_idx

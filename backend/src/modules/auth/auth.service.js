@@ -1,13 +1,13 @@
 import db from "../../config/pool.js";
 import bcrypt from "bcrypt";
+import { httpError } from "../../utils/httpError.js";
 
 export const createUser = async (username, email, password) => {
-
   const passwordHash = await bcrypt.hash(password, 10);
 
   const query = `
   INSERT INTO users ( email, username, password_hash, display_name ) 
-  VALUES ($1, $2, $3, $1) 
+  VALUES ($1, $2, $3, $2) 
   RETURNING user_id, email, username, display_name, avatar_url, role, status
   `;
 
@@ -20,13 +20,7 @@ export const createUser = async (username, email, password) => {
 
     return result.rows[0];
   } catch (err) {
-    if (err.code === "23505") {
-      const error = new Error("Email or username already exists");
-      error.status = 409;
-      throw error;
-    }
-
-    throw err;
+    if (err.code === "23505") throw httpError(409, "Email or username already exists");
   }
 };
 
@@ -38,22 +32,15 @@ export const loginUser = async (email, password) => {
   `;
 
   const result = await db.query(query, [email]);
-
-  const invalidErr = () => {
-    const err = new Error("Invalid credentials");
-    err.status = 401;
-    return err;
-  };
-
-  if (result.rows.length === 0) throw invalidErr();
-
+  if (result.rows.length === 0) throw httpError(401,"Invalid credentials");
+  
   const user = result.rows[0];
   const match = await bcrypt.compare(password, user.password_hash);
+  if (!match) throw httpError(401,"Invalid credentials");
 
-  if (!match) throw invalidErr();
+  if (user.status !== "active") throw httpError(403, "Account is unavailable");
 
   const { password_hash, ...safeUser } = user;
-
   return safeUser;
 
 };

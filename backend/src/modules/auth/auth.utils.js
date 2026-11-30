@@ -13,7 +13,7 @@ export const setAuthCookie = (res, user) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     maxAge: TOKEN_EXPIRY_MS,
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
   });
 };
@@ -25,3 +25,11 @@ export const formatUser = (user) => ({
   avatarUrl: user.avatar_url,
   role: user.role,
 });
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
+
+export const isEmail = (value) => value.length <= 254 && EMAIL_RE.test(value);
+export const isUsername = (value) => USERNAME_RE.test(value);
+export const isPassword = (value) =>
+  typeof value === "string" && value.length >= 8 && Buffer.byteLength(value) <= 72;

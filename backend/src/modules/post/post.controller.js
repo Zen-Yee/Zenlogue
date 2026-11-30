@@ -1,41 +1,43 @@
 import * as postService from "./post.service.js";
+import { clean } from "../../utils/validators.js";
+import { validatePostFields } from "./post.utils.js";
 
-export const allPost = async (req, res, next) => {
-  const limit = Math.min(parseInt(req.query.limit, 10) || 10, 100);
+export const listPosts = async (req, res, next) => {
+
+  const categorySlug = clean(req.query.category).toLowerCase() || null;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
   const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
-  const { search = "" } = req.query;
 
   try {
     const [posts, total] = await Promise.all([
-      postService.getPosts(limit, offset, search),
-      postService.getTotal(search),
+      postService.findPublishedPosts(limit, offset, categorySlug),
+      postService.getTotalPosts(categorySlug),
     ]);
 
     res.status(200).json({
       success: true,
       data: posts,
-      total
+      total,
+      limit,
+      offset
     });
   } catch (err) {
     next(err);
   }
 };
 
-export const onePost = async (req, res, next) => {
-  try {
-    const postId = req.params.id;
-    const posts = await postService.getPostById(postId);
+export const getPostById = (req, res) => {
+  res.status(200).json({ success: true, postData: req.post });  // already loaded by the middleware
+};
 
-    // If it return an empty array when SELECT with the post_id, throw error:
-    if (!posts) {
-      const err = new Error("Post not found");
-      err.status = 404;
-      return next(err);
-    }
+export const getPostBySlug = async (req, res, next) => {
+  try {
+    const postSlug = clean(req.query.slug).toLowerCase() || null;
+    const post = await postService.findPublishedPostBySlug(postSlug);
 
     res.status(200).json({
       success: true,
-      postData: posts
+      postData: post
     });
 
   } catch (err) {
@@ -43,12 +45,13 @@ export const onePost = async (req, res, next) => {
   }
 };
 
+
 export const createPost = async (req, res, next) => {
   try {
-    const { title, content } = req.body;
-    const newPost = await postService.createPost(title, content, req.user.userId);
+    const fields = validatePostFields(req.body);
+    const newPost = await postService.createPost(req.user.userId, fields);
 
-    res.status(200).json({
+    res.status(201).json({
       success: true,
       postData: newPost,
 
@@ -61,26 +64,11 @@ export const createPost = async (req, res, next) => {
 
 export const updatePost = async (req, res, next) => {
   try {
-    const postId = req.params.id;
+    // requirePostOwner has already verified ownership and set req.post
+    const fields = validatePostFields(req.body, { partial: true });
+    const updatedPost = await postService.updatePost(req.post.post_id, fields);
 
-    console.log(postId);
-    
-    const { title, content } = req.body;
-    const updatedPost = await postService.updatePost(postId, title, content, req.user.userId);
-
-    // If it return an empty array when SELECT with the post_id, throw error:
-    if (!updatedPost) {
-      const err = new Error("Post not found");
-      err.status = 404;
-      return next(err);
-    }
-
-
-    res.status(200).json({
-      success: true,
-      postData: updatedPost
-    });
-
+    res.status(200).json({ success: true, postData: updatedPost });
   } catch (err) {
     next(err);
   }
@@ -88,21 +76,12 @@ export const updatePost = async (req, res, next) => {
 
 export const deletePost = async (req, res, next) => {
   try {
-    const postId = req.params.id;
-    const deleted = await postService.deletePost(postId, req.user.userId);
-
-    // If it return an empty array when SELECT with the post_id, throw error:
-    if (!deleted) {
-      const err = new Error("Post not found");
-      err.status = 404;
-      return next(err);
-    }
+    await postService.deletePost(req.post.post_id);
 
     res.status(200).json({
       success: true,
-      message: "Post deleted"
+      message: "Post deleted",
     });
-
   } catch (err) {
     next(err);
   }

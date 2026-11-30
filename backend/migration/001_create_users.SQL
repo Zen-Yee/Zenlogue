@@ -15,8 +15,9 @@ $$ LANGUAGE plpgsql;
 
 CREATE TABLE users (
   user_id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email         VARCHAR(255) UNIQUE NOT NULL,
-  username      VARCHAR(50) UNIQUE NOT NULL,
+  email         VARCHAR(255) NOT NULL UNIQUE
+                CHECK (email = LOWER(BTRIM(email))),
+  username      VARCHAR(50) NOT NULL,
   password_hash TEXT NOT NULL,
   display_name  VARCHAR(100) NOT NULL,
   bio           TEXT,
@@ -29,6 +30,8 @@ CREATE TABLE users (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at    TIMESTAMPTZ NULL
 );
+
+CREATE UNIQUE INDEX users_username_lower_idx ON users (LOWER(username));
 
 CREATE TRIGGER users_updated_at
   BEFORE UPDATE ON users
