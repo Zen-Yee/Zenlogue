@@ -2,35 +2,41 @@ import express from "express";
 import * as postController from "./post.controller.js";
 import * as postService from "./post.service.js";
 import { authMiddleware } from "../../middleware/auth.middleware.js";
+import { requireRole } from "../../middleware/role.middleware.js";
 import { requireOwnership } from "../../middleware/ownership.middleware.js";
 
 const router = express.Router();
 
-// Loads the post by :id, then allows only its author (or an admin).
+// Loads the post by :id and allows only the user who wrote it.
 // On success the post is available to the controller as req.post.
 const requirePostOwner = requireOwnership(postService.findPostById, {
   ownerField: "author_id",
   attachAs: "post",
 });
 
-// Public
+// Public (fixed paths must stay above /:slug)
 router.get("/", postController.listPosts);
-router.get("/search", postController.searchPosts);
+// router.get("/search", postController.searchPosts);        // later
+router.get("/categories", postController.getCategories);
 
 //placeholder for post category search
-// router.get("/categories", postController.getCategories);
+//router.get("/categories", postController.getCategories);
 
-// Owner (or admin) only
-router.get("/:id/edit", authMiddleware, requirePostOwner, postController.getPostById);
+// Author or admin, and only for their own posts
+router.get("/:id/edit", authMiddleware, requireRole("author"), requirePostOwner, postController.getPostById);
 
-// Public, must stay after /search so "search" isn't read as a slug
+// Public
 router.get("/:slug", postController.getPostBySlug);
 
-// Logged-in users
-router.post("/", authMiddleware, postController.createPost);
+// Author or admin
+router.post("/", authMiddleware, requireRole("author"), postController.createPost);
 
-// Owner (or admin) only
-router.patch("/:id", authMiddleware, requirePostOwner, postController.updatePost);
-router.delete("/:id", authMiddleware, requirePostOwner, postController.deletePost);
+// Author or admin, and only for their own posts
+router.patch("/:id", authMiddleware, requireRole("author"), requirePostOwner, postController.updatePost);
+router.delete("/:id", authMiddleware, requireRole("author"), requirePostOwner, postController.deletePost);
+
+// Add after you decide how drafts get published:
+// router.patch("/:id/publish",   authMiddleware, requireRole("author"), requirePostOwner, postController.publishPost);
+// router.patch("/:id/unpublish", authMiddleware, requireRole("author"), requirePostOwner, postController.unpublishPost);
 
 export default router;

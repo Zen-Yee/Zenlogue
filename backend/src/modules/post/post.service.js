@@ -2,54 +2,48 @@ import db from "../../config/pool.js";
 import { httpError } from "../../utils/httpError.js";
 import { DEFAULT_COVER_IMAGE_URL } from "./post.config.js";
 import { replacePostTags } from "../tag/tag.service.js";
-import { extractPlainText, generateSlug } from "./post.utils.js";
+import { extractPlainText, generateSlug, TAGS_SELECT } from "./post.utils.js";
 
 export const findPublishedPosts = async (limit, offset, categorySlug) => {
   const query = `
-    SELECT 
-      p.post_id, 
-      p.title, 
+    SELECT
+      p.post_id,
+      p.title,
+      p.slug,
       LEFT(p.content_text, 200) AS excerpt,
-      p.cover_image_url, 
-      p.published_at, 
-      p.updated_at，
+      p.cover_image_url,
+      p.published_at,
+      p.updated_at,
       c.name AS category_name,
       c.slug AS category_slug,
-      p.author_id, 
+      p.author_id,
       CASE WHEN u.deleted_at IS NULL
            THEN u.display_name
            ELSE 'Deleted user'
-      END AS author_name
-      COALESCE(
-        (SELECT json_agg(t.name ORDER BY t.name)
-         FROM public.post_tags pt
-         JOIN public.tags t ON t.tag_id = pt.tag_id
-         WHERE pt.post_id = p.post_id),
-        '[]'::json
-      ) AS tags
+      END AS author_name,
+      ${TAGS_SELECT}
     FROM public.posts p
       JOIN public.users u ON u.user_id = p.author_id
-      LEFT JOIN public.categories c ON c.category_id = p.category_id
+      JOIN public.categories c ON c.category_id = p.category_id
     WHERE p.status = 'published'
       AND p.deleted_at IS NULL
       AND (
         $1::text IS NULL
         OR p.category_id = (
-          SELECT category_id FROM categories
+          SELECT category_id FROM public.categories
           WHERE slug = $1::text AND is_active
         )
       )
-    ORDER BY p.published_at DESC
+    ORDER BY p.published_at DESC, p.post_id DESC
     LIMIT $2
     OFFSET $3
   `;
 
   const result = await db.query(query, [categorySlug, limit, offset]);
   return result.rows;
-
 };
 
-export const findPostByID = async (postID) => {
+export const findPostById = async (postID) => {
 
   const query = `
       SELECT  
@@ -63,17 +57,15 @@ export const findPostByID = async (postID) => {
         c.name AS category_name,
         c.slug AS category_slug,
         p.author_id, 
-        u.display_name
+        ${TAGS_SELECT}
       FROM public.posts p
-        JOIN public.users u ON u.user_id = p.author_id
         LEFT JOIN public.categories c ON c.category_id = p.category_id
       WHERE p.post_id = $1
         AND p.deleted_at IS NULL
       `;
 
   const result = await db.query(query, [postID]);
-
-  return result.rows[0];
+  return result.rows[0] ?? null;
 };
 
 export const findPublishedPostBySlug = async (postSlug) => {
@@ -93,25 +85,18 @@ export const findPublishedPostBySlug = async (postSlug) => {
         CASE WHEN u.deleted_at IS NULL
             THEN u.display_name
             ELSE 'Deleted user'
-        END AS author_name
-        COALESCE(
-          (SELECT json_agg(t.name ORDER BY t.name)
-          FROM public.post_tags pt
-          JOIN public.tags t ON t.tag_id = pt.tag_id
-          WHERE pt.post_id = p.post_id),
-          '[]'::json
-      ) AS tags
+        END AS author_name,
+        ${TAGS_SELECT}
       FROM public.posts p
         JOIN public.users u ON u.user_id = p.author_id
-        LEFT JOIN public.categories c ON c.category_id = p.category_id
+        JOIN public.categories c ON c.category_id = p.category_id
       WHERE p.slug = $1
         AND p.status = 'published'
         AND p.deleted_at IS NULL
       `;
 
   const result = await db.query(query, [postSlug]);
-
-  return result.rows[0];
+  return result.rows[0] ?? null;
 };
 
 export const createPost = async (
@@ -138,7 +123,7 @@ export const createPost = async (
       );
       if (cat.rowCount === 0) throw httpError(400, "Category not found");
 
-      const slug = generateSlug(title); 
+      const slug = generateSlug(title);
 
       const inserted = await client.query(
         `INSERT INTO public.posts (
@@ -168,25 +153,71 @@ export const createPost = async (
   return findPostById(postId);
 };
 
-export const updatePost = async (postId, post_title, post_content, userId) => {
+export const updatePost = async (
+  postId,
+  { title, categoryId, content, tagNames, coverImageUrl }
+) => {
+  const sets = ["updated_at = NOW()"];
+  const values = [];
+  const add = (column, value) => {
+    values.push(value);
+    sets.push(`${column} = $${values.length}`);
+  };
 
-  const query = `
-    UPDATE public.posts 
-      SET title = $1, content = $2
-      WHERE post_id = $3 AND author_id = $4
-      RETURNING *;
-  `;
+  // undefined means "not sent, leave it alone"
+  if (title !== undefined) add("title", title);
+  if (categoryId !== undefined) add("category_id", categoryId);
+  if (content !== undefined) {
+    add("content", JSON.stringify(content));
+    add("content_text", extractPlainText(content));   // always derived on the server
+  }
+  if (coverImageUrl !== undefined) {
+    add("cover_image_url", coverImageUrl || DEFAULT_COVER_IMAGE_URL);   // "" means remove it
+  }
 
-  const result = await db.query(query, [post_title, post_content, postId, userId]);
-  return result.rows[0];
+  // Nothing was sent, so there is nothing to change
+  if (sets.length === 1 && tagNames === undefined) return findPostById(postId);
+
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+
+    if (categoryId !== undefined) {
+      const cat = await client.query(
+        `SELECT 1 FROM public.categories WHERE category_id = $1 AND is_active`,
+        [categoryId]
+      );
+      if (cat.rowCount === 0) throw httpError(400, "Category not found");
+    }
+
+    values.push(postId);
+    const result = await client.query(
+      `UPDATE public.posts
+       SET ${sets.join(", ")}
+       WHERE post_id = $${values.length}
+         AND deleted_at IS NULL`,
+      values
+    );
+    if (result.rowCount === 0) throw httpError(404, "Post not found");
+
+    if (tagNames !== undefined) await replacePostTags(client, postId, tagNames);
+
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+
+  return findPostById(postId);
 };
-
 export const deletePost = async (postId) => {
 
   const query = `
     UPDATE public.posts 
       SET deleted_at = NOW()
-      WHERE post_id = $3 AND deleted_at IS NULL
+      WHERE post_id = $1 AND deleted_at IS NULL
       RETURNING post_id;
   `;
   const result = await db.query(query, [postId]);

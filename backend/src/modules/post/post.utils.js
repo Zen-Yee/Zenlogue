@@ -54,23 +54,13 @@ export const parseContent = (content) => {
 /* ------------------------------------------------------------------ */
 
 const MAX_TAGS = 5;
-const TAG_RE = /^[\p{L}\p{N}_]{1,50}$/u;         // letters, digits, underscore; no spaces
+const TAG_RE = /^[\p{L}\p{N}_]{1,50}$/u;   // letters, digits, underscore; no spaces
 
-export const normalizeTagName = (name) =>
+const normalizeTagName = (name) =>
   String(name).trim().replace(/^#+/, "").toLowerCase();
 
-// Accepts an array or a JSON string (FormData). Returns clean, unique names.
-export const parseTags = (tags) => {
-  if (tags === undefined || tags === null || tags === "") return [];
-  if (typeof tags !== "string") return tags;
-  try { return JSON.parse(tags); }
-  catch { throw httpError(400, "Tags must be a JSON array"); }
-};
-
-export const validateTagNames = (tags) => {
-  const list = parseTags(tags);
-  if (!Array.isArray(list)) throw httpError(400, "Tags must be an array");
-
+const validateTagNames = (tags) => {
+  const list = tags ? JSON.parse(tags) : []; ///Expect string from frontend
   const unique = [...new Set(list.map(normalizeTagName))];
   if (unique.length > MAX_TAGS) throw httpError(400, `At most ${MAX_TAGS} tags`);
 
@@ -124,9 +114,8 @@ export const validatePostFields = (body, { partial = false } = {}) => {
 // Fixed string written here, never built from user input, so it is safe to interpolate.
 export const TAGS_SELECT = `
   COALESCE(
-    (SELECT json_agg(t.name ORDER BY t.name)
+    (SELECT json_agg(pt.tag ORDER BY pt.tag)
      FROM public.post_tags pt
-     JOIN public.tags t ON t.tag_id = pt.tag_id
      WHERE pt.post_id = p.post_id),
     '[]'::json
   ) AS tags`;

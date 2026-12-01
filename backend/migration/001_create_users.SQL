@@ -22,8 +22,8 @@ CREATE TABLE users (
   display_name  VARCHAR(100) NOT NULL,
   bio           TEXT,
   avatar_url    TEXT,
-  role          VARCHAR(20) NOT NULL DEFAULT 'user'
-                CHECK (role IN ('user', 'admin')),
+  role VARCHAR(20) NOT NULL DEFAULT 'user'
+    CHECK (role IN ('user', 'author', 'admin')),
   status        VARCHAR(20) NOT NULL DEFAULT 'active'
                 CHECK (status IN ('inactive', 'active', 'suspended')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),

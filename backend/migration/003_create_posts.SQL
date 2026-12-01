@@ -27,12 +27,17 @@ CREATE TABLE posts (
   cover_image_url TEXT NOT NULL
     CHECK (BTRIM(cover_image_url) <> ''),
   status VARCHAR(20) NOT NULL DEFAULT 'draft'
-    CHECK (status IN ('draft', 'published', 'archived')),
+    CHECK (status IN ('draft', 'published', 'archived', 'removed')),
+  removed_by     UUID REFERENCES users(user_id) ON DELETE SET NULL,
+  removed_reason TEXT,
+  removed_at     TIMESTAMPTZ,
   is_featured BOOLEAN NOT NULL DEFAULT false,
   published_at TIMESTAMPTZ NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ NULL,
+  CONSTRAINT posts_removed_has_reason
+    CHECK (status <> 'removed' OR (removed_reason IS NOT NULL AND removed_at IS NOT NULL))
 )
 
 -- Unique slug among posts

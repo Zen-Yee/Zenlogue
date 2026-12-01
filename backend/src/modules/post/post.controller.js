@@ -1,4 +1,5 @@
 import * as postService from "./post.service.js";
+import { httpError } from "../../utils/httpError.js";
 import { clean } from "../../utils/validators.js";
 import { validatePostFields } from "./post.utils.js";
 
@@ -32,9 +33,12 @@ export const getPostById = (req, res) => {
 
 export const getPostBySlug = async (req, res, next) => {
   try {
-    const postSlug = clean(req.query.slug).toLowerCase() || null;
-    const post = await postService.findPublishedPostBySlug(postSlug);
+    const postSlug = clean(req.params.slug).toLowerCase();
+    if (!slug) throw httpError(404, "Post not found");
 
+    const post = await postService.findPublishedPostBySlug(postSlug);
+    if (!post) throw httpError(404, "Post not found");
+    
     res.status(200).json({
       success: true,
       postData: post
