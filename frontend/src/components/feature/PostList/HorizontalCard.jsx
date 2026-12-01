@@ -3,15 +3,21 @@ import "./HorizontalCard.css";
 
 import { Link } from "react-router-dom";
 
-import { getPostExcerpt } from "../../../utils/tiptap";
 import { formatDate } from "../../../utils/date";
 
 function HorizontalCard({
   id,
   title,
-  content,
-  date,
+  slug,
+  excerpt,
   imageURL,
+  publishedDate,
+  updatedDate,
+  categoryName,
+  categorySlug,
+  authorID,
+  author,
+  tags,
   LikeCount = 0,
   DislikeCount = 0,
   CommentCount = 0,
@@ -22,16 +28,17 @@ function HorizontalCard({
         <img src={imageURL} />
       </div>
       <div className="card-text">
+        <h4>{categoryName}</h4>
         <div className="card-title">
-          <Link to={`/post/${id}`}>
+          <Link to={`/post/${slug}`}>
             <h3>{title}</h3>
           </Link>
-          <p>{formatDate(date)}</p>
+          <p>{formatDate(publishedDate)}</p>
         </div>
+        <h4>{author}</h4>
         <div className="card-content">
-          {/* <p>{renderPostHTML(content)}</p> */}
-          <p dangerouslySetInnerHTML={{ __html: getPostExcerpt(content) }}></p>
-          <Link to={`/post/${id}`}>
+          <p>{excerpt}</p>
+          <Link to={`/post/${slug}`}>
             <p>Read More</p>
           </Link>
           <ReactionBar

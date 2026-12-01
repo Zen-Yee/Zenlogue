@@ -17,9 +17,9 @@ import "./Displaypage.css";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Displaypage() {
-  const { id } = useParams();
+  const { slug } = useParams();
   const { user } = useAuth();
-  const { post } = usePost(id);
+  const { post } = usePost(slug);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -30,7 +30,7 @@ function Displaypage() {
 
   const deletePost = async () => {
     try {
-      const response = await axios.delete(`${API_URL}/api/posts/${id}`, {
+      const response = await axios.delete(`${API_URL}/api/posts/${post_id}`, {
         withCredentials: true,
       });
       navigate("/post");
@@ -51,14 +51,16 @@ function Displaypage() {
         <div className="post-container full-width">
           <div className="post-header">
             <div className="post-information">
+              <h3>{post?.category_name}</h3>
               <h2>{post?.title}</h2>
-              <h3>{post?.author_id}</h3>
-              <p>{post?.created_at}</p>
+              <h3>{post?.author_name}</h3>
+              <p>Published: {post?.published_at}</p>
+              <p>Last Updated: {post?.updated_at}</p>
             </div>
 
-            {user && post && (
+            {user === author_id && post && (
               <div className="post-control">
-                <Link className="post-control-item" to={`/post/${id}/edit`}>
+                <Link className="post-control-item" to={`/post/${post_id}/edit`}>
                   <PencilLine />
                 </Link>
                 <button className="post-control-item" onClick={handleDelete}>

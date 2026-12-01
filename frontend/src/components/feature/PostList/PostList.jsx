@@ -6,14 +6,20 @@ function PostList({ posts, className = "" }) {
     <div className={`postfeed-container ${className}`}>
       {posts.map((post) => (
         <HorizontalCard
+          className="postfeed-cards"
           key={post.post_id}
           id={post.post_id}
-          className="postfeed-cards"
-          imageURL={post.cover_image_url}
           title={post.title}
-          date={post.created_at}
-          content={post.content}
-          author={post.author_id}
+          slug={post.slug}
+          excerpt={post.excerpt}
+          imageURL={post.cover_image_url}
+          publishedDate={post.published_at}
+          updatedDate={post.updated_at}
+          categoryName={post.category_name}
+          categorySlug={post.cover_image_url}
+          authorID={post.author_id}
+          author={post.author_name}
+          tags={post.tags}
         />
       ))}
     </div>

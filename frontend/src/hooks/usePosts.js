@@ -10,23 +10,28 @@ function usePosts({ page = 1, limit = 10, search = "" } = {}) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchAllPost = async () => {
+    let ignore = false;
+
+    const fetchPosts = async () => {
       setLoading(true);
       try {
-        const response = await axios.get(`${API_URL}/api/posts`, {
-          params: { offset: (page - 1) * limit, limit, search },
+        const url = search ? `${API_URL}/api/posts/search` : `${API_URL}/api/posts`;
+        const response = await axios.get(url, {
+          params: { offset: (page - 1) * limit, limit, ...(search && { q: search }) },
         });
+        if (ignore) return;
         setPosts(response.data.data);
-        setTotal(response.total);
+        setTotal(response.data.total);
         setError(null);
       } catch (err) {
-        setError(err.message);
+        if (!ignore) setError(err.response?.data?.message || err.message);
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     };
 
-    fetchAllPost();
+    fetchPosts();
+    return () => { ignore = true; };   // runs when the inputs change or the component unmounts
   }, [page, limit, search]);
 
   return { posts, total, error, loading };
