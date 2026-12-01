@@ -16,11 +16,8 @@ const requirePostOwner = requireOwnership(postService.findPostById, {
 
 // Public (fixed paths must stay above /:slug)
 router.get("/", postController.listPosts);
-// router.get("/search", postController.searchPosts);        // later
+router.get("/search", postController.searchPosts); 
 router.get("/categories", postController.getCategories);
-
-//placeholder for post category search
-//router.get("/categories", postController.getCategories);
 
 // Author or admin, and only for their own posts
 router.get("/:id/edit", authMiddleware, requireRole("author"), requirePostOwner, postController.getPostById);
@@ -36,7 +33,6 @@ router.patch("/:id", authMiddleware, requireRole("author"), requirePostOwner, po
 router.delete("/:id", authMiddleware, requireRole("author"), requirePostOwner, postController.deletePost);
 
 // Add after you decide how drafts get published:
-// router.patch("/:id/publish",   authMiddleware, requireRole("author"), requirePostOwner, postController.publishPost);
-// router.patch("/:id/unpublish", authMiddleware, requireRole("author"), requirePostOwner, postController.unpublishPost);
+router.patch("/:id/publish",   authMiddleware, requireRole("author"), requirePostOwner, postController.publishPost);
 
 export default router;

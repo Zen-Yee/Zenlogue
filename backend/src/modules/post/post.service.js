@@ -244,3 +244,80 @@ export const getTotalPosts = async (categorySlug = null) => {
   const result = await db.query(query, [slug]);
   return Number(result.rows[0].count);
 };
+
+export const getCategoriesList = async () => {
+  const query = `
+    SELECT
+      c.category_id,
+      c.name,
+      c.slug
+    FROM public.categories c
+    WHERE c.is_active = TRUE
+    ORDER BY c.name ASC
+  `;
+  const result = await db.query(query);
+  return result.rows;
+};
+
+export const getPostbyText = async (searchText, limit, offset) => {
+  // Escape % and _ so the user's text is matched literally
+  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+
+  const query = `
+    SELECT
+      p.post_id,
+      p.title,
+      p.slug,
+      LEFT(p.content_text, 200) AS excerpt,
+      p.cover_image_url,
+      p.published_at,
+      p.updated_at,
+      c.name AS category_name,
+      c.slug AS category_slug,
+      p.author_id,
+      CASE WHEN u.deleted_at IS NULL
+           THEN u.display_name
+           ELSE 'Deleted user'
+      END AS author_name,
+      ${TAGS_SELECT}
+      COUNT(*) OVER()::int AS total
+    FROM public.posts p
+      JOIN public.users u ON u.user_id = p.author_id
+      JOIN public.categories c ON c.category_id = p.category_id
+    WHERE p.status = 'published'
+      AND p.deleted_at IS NULL
+      AND (
+          p.title ILIKE '%' || $1 || '%' 
+          OR p.content_text ILIKE '%' || $1 || '%' 
+          OR EXISTS (
+          SELECT 1 FROM public.post_tags pt
+          WHERE pt.post_id = p.post_id AND pt.tag ILIKE $1
+        )
+      )
+    ORDER BY p.published_at DESC, p.post_id DESC
+    LIMIT $2
+    OFFSET $3
+  `;
+  
+  const { rows } = await db.query(query, [pattern, limit, offset]);
+
+  return {
+    posts: rows.map(({ total, ...post }) => post),
+    total: rows[0]?.total ?? 0,
+  };
+};
+
+export const updatePublish = async (postId, publish) => {
+
+  const result = await db.query(
+    `UPDATE public.posts
+     SET status = $2
+     WHERE post_id = $1
+       AND deleted_at IS NULL
+     RETURNING post_id`,
+    [postId, publish ? "published" : "draft"]
+  );
+
+  if (result.rowCount === 0) throw httpError(404, "Post not found");
+  return findPostById(postId);
+};
