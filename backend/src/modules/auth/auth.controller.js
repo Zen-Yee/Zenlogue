@@ -1,6 +1,7 @@
 import * as authService from "./auth.service.js";
 import { setAuthCookie, formatUser, isEmail, isUsername, isPassword } from "./auth.utils.js";
 import { httpError } from "../../utils/httpError.js";
+import {clean}  from "../../utils/validators.js";
 
 export const signupSubmit = async (req, res, next) => {
   try {

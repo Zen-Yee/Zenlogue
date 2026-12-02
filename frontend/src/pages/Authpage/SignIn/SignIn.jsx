@@ -31,7 +31,7 @@ function SignIn() {
     e.preventDefault(); // prevent page reload
 
 
-    if (!form.username || !form.password) {
+    if (!form.email || !form.password) {
       setWarning("Please provide valid credentials");
       return;
     }
@@ -88,10 +88,10 @@ function SignIn() {
           onSubmit={handleSubmit}
         >
           <InputText
-            label="Username :"
-            name="username"
+            label="Email :"
+            name="email"
             onChange={handleChange}
-            value={form.username}
+            value={form.email}
           />
           <InputText
             label="Password :"

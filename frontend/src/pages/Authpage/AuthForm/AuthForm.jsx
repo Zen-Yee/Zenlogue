@@ -4,8 +4,8 @@ function AuthForm({ title, children, footer, onSubmit }) {
   return (
     <div className="form">
       <h2>{title}</h2>
-      <div className="form-input-container">{children}</div>
-      <form className="form" onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
+        <div className="form-input-container">{children}</div>
         <div className="form-button-container">
           <button type="submit">Submit</button>
           {footer}
