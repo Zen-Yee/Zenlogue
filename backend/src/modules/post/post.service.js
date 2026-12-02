@@ -132,7 +132,7 @@ export const createPost = async (
            cover_image_url, status
          )
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING post_id`,
+         RETURNING post_id, slug`,
         [authorId, categoryId, title, slug, json, text, cover, status]
       );
       postId = inserted.rows[0].post_id;
@@ -155,7 +155,7 @@ export const createPost = async (
 
 export const updatePost = async (
   postId,
-  { title, categoryId, content, tagNames, coverImageUrl }
+  { title, categoryId, content, publish, tagNames, coverImageUrl }
 ) => {
   const sets = ["updated_at = NOW()"];
   const values = [];
@@ -174,7 +174,14 @@ export const updatePost = async (
   if (coverImageUrl !== undefined) {
     add("cover_image_url", coverImageUrl || DEFAULT_COVER_IMAGE_URL);   // "" means remove it
   }
-
+  if (publish !== undefined) {
+    values.push(publish);
+    sets.push(`status = CASE
+    WHEN $${values.length}::boolean THEN 'published'
+    WHEN status = 'published' THEN 'draft'
+    ELSE status
+  END`);
+  }
   // Nothing was sent, so there is nothing to change
   if (sets.length === 1 && tagNames === undefined) return findPostById(postId);
 
@@ -298,7 +305,7 @@ export const getPostbyText = async (searchText, limit, offset) => {
     LIMIT $2
     OFFSET $3
   `;
-  
+
   const { rows } = await db.query(query, [pattern, limit, offset]);
 
   return {

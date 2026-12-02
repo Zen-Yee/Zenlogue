@@ -96,10 +96,15 @@ export const validatePostFields = (body, { partial = false } = {}) => {
 
   if (!partial || sent(content)) out.content = parseContent(content);
   if (!partial || sent(tags)) out.tagNames = validateTagNames(tags);
+  if (!partial || sent(published)) {
+    if (sent(published) && ![true, false, "true", "false"].includes(published)) {
+      throw httpError(400, "Published must be true or false");
+    }
+    out.publish = published === true || published === "true";
+  }
 
   if (!partial) {
     out.coverImageUrl = clean(cover_image_url);
-    out.publish = published === true || published === "true";
   } else if (sent(cover_image_url)) {
     out.coverImageUrl = clean(cover_image_url);   // "" means remove it, back to the default
   }

@@ -19,7 +19,7 @@ function usePost(slug) {
     };
 
     fetchPost();
-  }, [id]);
+  }, [slug]);
 
   return { post, error };
 }
