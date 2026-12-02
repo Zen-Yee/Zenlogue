@@ -1,7 +1,7 @@
 import db from "../../config/pool.js";
 import { httpError } from "../../utils/httpError.js";
 import { DEFAULT_COVER_IMAGE_URL } from "./post.config.js";
-import { replacePostTags } from "../tag/tag.service.js";
+import { replacePostTags } from "../tags/tag.service.js";
 import { extractPlainText, generateSlug, TAGS_SELECT } from "./post.utils.js";
 
 export const findPublishedPosts = async (limit, offset, categorySlug) => {

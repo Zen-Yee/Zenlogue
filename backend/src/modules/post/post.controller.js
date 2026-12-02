@@ -34,7 +34,7 @@ export const getPostById = (req, res) => {
 export const getPostBySlug = async (req, res, next) => {
   try {
     const postSlug = clean(req.params.slug).toLowerCase();
-    if (!slug) throw httpError(404, "Post not found");
+    if (!postSlug) throw httpError(404, "Post not found");
 
     const post = await postService.findPublishedPostBySlug(postSlug);
     if (!post) throw httpError(404, "Post not found");
@@ -58,7 +58,6 @@ export const createPost = async (req, res, next) => {
     res.status(201).json({
       success: true,
       data: newPost,
-
     });
 
   } catch (err) {
