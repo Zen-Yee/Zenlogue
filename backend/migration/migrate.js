@@ -1,4 +1,3 @@
-
 import pg from "pg";
 import fs from "fs";
 import path from "path";
@@ -21,41 +20,40 @@ const migrationsDir = __dirname;
 
 const run = async () => {
   await client.connect();
-  console.log("Connected to database");
 
-  const result = await client.query(`
-    SELECT current_database(), current_user;
-  `);
+  const { rows } = await client.query("SELECT current_database() AS db");
+  console.log("Connected database:", rows[0].db);
 
-  console.log("Connected database:", result.rows[0]);
+  const files = fs
+    .readdirSync(migrationsDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
 
-  const files = fs.readdirSync(migrationsDir).sort();
+  try {
+    await client.query("BEGIN");
 
-  console.log("Migration directory:", migrationsDir);
-  console.log("Files found:", files);
+    // Wipe everything: tables, views, types, functions, sequences
+    await client.query("DROP SCHEMA public CASCADE");
+    await client.query("CREATE SCHEMA public");
 
-  for (const file of files) {
-    if (!file.endsWith(".sql")) continue;
+    for (const file of files) {
+      console.log(`Running ${file}...`);
+      const sql = fs.readFileSync(path.join(migrationsDir, file), "utf8");
+      await client.query(sql);
+      console.log(`✓ ${file}`);
+    }
 
-    console.log(`Running ${file}...`);
-
-    const sql = fs.readFileSync(
-      path.join(migrationsDir, file),
-      "utf8"
-    );
-
-    await client.query(sql);
-
-    console.log(`✓ ${file}`);
+    await client.query("COMMIT");
+    console.log("Database reset and all migrations applied.");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    await client.end().catch(() => {});
   }
-
-  await client.end();
-  console.log("All migrations complete.");
 };
 
-run().catch(async (err) => {
+run().catch((err) => {
   console.error("Migration failed:", err);
-
-  await client.end().catch(() => {});
   process.exitCode = 1;
 });

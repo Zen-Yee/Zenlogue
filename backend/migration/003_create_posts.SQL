@@ -38,7 +38,7 @@ CREATE TABLE posts (
   deleted_at TIMESTAMPTZ NULL,
   CONSTRAINT posts_removed_has_reason
     CHECK (status <> 'removed' OR (removed_reason IS NOT NULL AND removed_at IS NOT NULL))
-)
+);
 
 -- Unique slug among posts
 CREATE UNIQUE INDEX posts_slug_unique_idx ON posts (slug);
