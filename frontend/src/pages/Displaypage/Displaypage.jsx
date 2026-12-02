@@ -23,6 +23,10 @@ function Displaypage() {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
+  const isAuthor = post && user?.user_id === post.author_id;
+
+  console.log(post);
+
   const postContent = useMemo(() => {
     if (!post?.content) return "";
     return renderPostHTML(post?.content);
@@ -30,7 +34,7 @@ function Displaypage() {
 
   const deletePost = async () => {
     try {
-      const response = await axios.delete(`${API_URL}/api/posts/${post_id}`, {
+      const response = await axios.delete(`${API_URL}/api/posts/${post.post_id}`, {
         withCredentials: true,
       });
       navigate("/post");
@@ -58,9 +62,12 @@ function Displaypage() {
               <p>Last Updated: {post?.updated_at}</p>
             </div>
 
-            {user === author_id && post && (
+            {isAuthor && (
               <div className="post-control">
-                <Link className="post-control-item" to={`/post/${post_id}/edit`}>
+                <Link
+                  className="post-control-item"
+                  to={`/post/${post.post_id}/edit`}
+                >
                   <PencilLine />
                 </Link>
                 <button className="post-control-item" onClick={handleDelete}>

@@ -16,7 +16,7 @@ function EditPost() {
   return (
     <div className="full-page">
       <TwelveGrid>
-        <Editor key={slug ?? "new"} post={post} isEdit={isEdit} postId={id} />
+        <Editor key={slug ?? "new"} post={post} isEdit={isEdit} postId={slug ? post.id : ""} />
       </TwelveGrid>
     </div>
   );

@@ -4,8 +4,10 @@ import axios from "axios";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function usePost(slug) {
+
   const [post, setPost] = useState(null);
   const [error, setError] = useState(null);
+  console.log(slug);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -14,7 +16,7 @@ function usePost(slug) {
         setPost(response.data.data);
         setError(null);
       } catch (err) {
-        setError(err.message);
+        setError(err.response?.data?.message || err.message);
       }
     };
 
