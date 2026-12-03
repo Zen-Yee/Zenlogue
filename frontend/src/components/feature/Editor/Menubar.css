@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  background: var(--tertiary);
+  background: var(--color-surface);
   width: 100%;
 }
 
@@ -14,19 +14,18 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
-  color: #333;
+  color: var(--color-text);
   transition: background 0.15s, border-color 0.15s;
 }
 
 .menu-btn:hover {
-  background: var(--secondary);
-  border-color: var(--text-primary);
+  background: var(--color-accent);
+  border-color: var(--color-border);
 }
 
 .menu-btn.active {
-  background: #000;
-  color: #fff;
-  border-color: #000;
+  background: var(--color-accent);
+  border-color: var(--color-border);
 }
 
 .menu-btn:disabled {

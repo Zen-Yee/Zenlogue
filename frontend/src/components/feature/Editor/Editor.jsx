@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { EditorContent } from "@tiptap/react";
 
 import Menubar from "./Menubar";
+import TagInput from "./TagInput"
 import useCategories from "../../../hooks/useCategories";
 import usePostEditor from "../../../hooks/usePostEditor";
 
@@ -24,13 +25,14 @@ function Editor({ post, isEdit, postId }) {
   const editor = usePostEditor(post);
 
   // Cover Image URL (placeholder)
-  const cover_image_url = "";
+  const cover_image_url = "https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg";
+  ///Photo by <a href="https://unsplash.com/@pawel_czerwinski?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Pawel Czerwinski</a> on <a href="https://unsplash.com/photos/abstract-soft-pink-organic-shapes-flowing-gently-UIsNdetPKfE?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Unsplash</a>
 
-  // Published (placeholder)
+  // Published
   const [isPublished, setIsPublished] = useState(post?.status === "published")
 
-  // Tags (placeholder)
-  const tags = "";
+  // Tags
+  const [tags, setTags] = useState(post?.tags ?? []);
 
   if (!editor) return null;
 
@@ -40,11 +42,10 @@ function Editor({ post, isEdit, postId }) {
     if (!title.trim()) return console.error("Title is required");
     if (!categoryId) return console.error("Please select a category");
 
-    const body = { title, category_id: categoryId, content: editor.getJSON(), published: isPublished, };
+    const body = { title, category_id: categoryId, content: editor.getJSON(), published: isPublished, tags};
 
     if (!isEdit) {                    // placeholders: only send on create for now
       body.cover_image_url = cover_image_url;
-      body.tags = tags;
     }
 
     const res = await fetch(
@@ -68,7 +69,7 @@ function Editor({ post, isEdit, postId }) {
   return (
     <div className="editor-container">
       <label>
-        Title:{" "}
+        Title : 
         <input
           name="title"
           value={title}
@@ -77,7 +78,7 @@ function Editor({ post, isEdit, postId }) {
       </label>
 
       <label>
-        Category:
+        Category :
         <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} disabled={loading}>
           <option value="" disabled>
             Please Select
@@ -88,11 +89,13 @@ function Editor({ post, isEdit, postId }) {
         </select>
       </label>
 
+      <TagInput value={tags} onChange={setTags} />
+
       <Menubar editor={editor} />
       <EditorContent className="edit-space" editor={editor} />
 
       <label>
-        Published:
+        Published : 
         <input
           type="checkbox"
           checked={isPublished}

@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { PencilLine, Trash } from "lucide-react";
 import axios from "axios";
+import { formatDate } from "../../utils/date";
 
 import { renderPostHTML } from "../../utils/tiptap";
 
@@ -58,8 +59,8 @@ function Displaypage() {
               <h3>{post?.category_name}</h3>
               <h2>{post?.title}</h2>
               <h3>{post?.author_name}</h3>
-              <p>Published: {post?.published_at}</p>
-              <p>Last Updated: {post?.updated_at}</p>
+              <p>Published: {formatDate(post?.published_at)}</p>
+              <p>Last Updated: {formatDate(post?.updated_at)}</p>
             </div>
 
             {isAuthor && (

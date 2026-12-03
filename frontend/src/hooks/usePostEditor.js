@@ -5,6 +5,7 @@ export default function usePostEditor(post) {
   const editor = useEditor({
     extensions: [StarterKit],
     content: post?.content ?? "",
+    shouldRerenderOnTransaction: true,   // keeps the toolbar in sync
   });
 
   return editor;

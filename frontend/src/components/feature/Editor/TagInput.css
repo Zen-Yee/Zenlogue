@@ -1,0 +1,27 @@
+.tag-input-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.tag-input-box input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 8rem;
+}
+
+.tag-pill {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #eee;
+}
+
+.tag-pill button {
+    border: none;
+    background: none;
+    cursor: pointer;
+}

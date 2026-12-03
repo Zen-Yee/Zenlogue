@@ -1,71 +1,89 @@
-import React, { useState } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import {
+  Bold,
+  Italic,
+  Strikethrough,
+  Heading2,
+  List,
+  ListOrdered,
+  Quote,
+  Undo,
+  Redo,
+} from "lucide-react";
 import "./Menubar.css";
 
 function Menubar({ editor }) {
   if (!editor) return null;
 
-    const btnClass = (type, attrs = {}) =>
-    `menu-btn ${editor.isActive(type, attrs) ? "active" : ""}`;
+  const items = [
+    {
+      title: "Bold", icon: Bold, type: "bold",
+      run: () => editor.chain().focus().toggleBold().run()
+    },
+    {
+      title: "Italic", icon: Italic, type: "italic",
+      run: () => editor.chain().focus().toggleItalic().run()
+    },
+    {
+      title: "Strikethrough", icon: Strikethrough, type: "strike",
+      run: () => editor.chain().focus().toggleStrike().run()
+    },
+    {
+      title: "Heading", icon: Heading2, type: "heading", attrs: { level: 2 },
+      run: () => editor.chain().focus().toggleHeading({ level: 2 }).run()
+    },
+    {
+      title: "Bullet List", icon: List, type: "bulletList",
+      run: () => editor.chain().focus().toggleBulletList().run()
+    },
+    {
+      title: "Ordered List", icon: ListOrdered, type: "orderedList",
+      run: () => editor.chain().focus().toggleOrderedList().run()
+    },
+    {
+      title: "Quote", icon: Quote, type: "blockquote",
+      run: () => editor.chain().focus().toggleBlockquote().run()
+    },
+  ];
 
   return (
     <div className="menu-bar">
-      <button
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        className={btnClass("bold")}
-        title="Bold"
-      >
-        <b>B</b>
-      </button>
+      {items.map(({ title, icon: Icon, type, attrs, run }) => {
+        const active = editor.isActive(type, attrs);
+        return (
+          <button
+            key={title}
+            type="button"
+            onClick={run}
+            className={`menu-btn ${active ? "active" : ""}`}
+            title={title}
+            aria-label={title}
+            aria-pressed={active}
+          >
+            <Icon size={16} />
+          </button>
+        );
+      })}
 
       <button
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={btnClass("italic")}
-        title="Italic"
+        type="button"
+        onClick={() => editor.chain().focus().undo().run()}
+        className="menu-btn"
+        disabled={!editor.can().undo()}
+        title="Undo"
+        aria-label="Undo"
       >
-        <i>I</i>
-      </button>
-      
-      <button
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-        className={btnClass("strike")}
-        title="Strikethrough"
-      >
-        <s>S</s>
-      </button>
-
-      <button
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={btnClass("bulletList")}
-        title="Bullet List"
-      >
-        • List
+        <Undo size={16} />
       </button>
       <button
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={btnClass("orderedList")}
-        title="Ordered List"
+        type="button"
+        onClick={() => editor.chain().focus().redo().run()}
+        className="menu-btn"
+        disabled={!editor.can().redo()}
+        title="Redo"
+        aria-label="Redo"
       >
-        1. List
+        <Redo size={16} />
       </button>
-
-        <button
-          onClick={() => editor.chain().focus().undo().run()}
-          className="menu-btn"
-          disabled={!editor.can().undo()}
-          title="Undo"
-        >
-          ↩
-        </button>
-        <button
-          onClick={() => editor.chain().focus().redo().run()}
-          className="menu-btn"
-          disabled={!editor.can().redo()}
-          title="Redo"
-        >
-          ↪
-        </button>
     </div>
   );
 }

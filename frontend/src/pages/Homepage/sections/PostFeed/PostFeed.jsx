@@ -26,7 +26,7 @@ function PostFeed() {
         {loading ? (
           <Spinner className="spinner-container full-width" />
         ) : error ? (
-          <p>Failed to load posts: {error}</p>
+          <p className="full-width">Failed to load posts: {error}</p>
         ) : (
           <PostList posts={posts} className="full-width" />
         )}
