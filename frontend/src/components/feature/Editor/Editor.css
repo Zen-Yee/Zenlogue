@@ -18,7 +18,6 @@
 
 .edit-space strong {
   font-weight: bold;
-  /* force bold to show */
 }
 
 .edit-space ul,
@@ -30,13 +29,17 @@ em {
   font-style: italic !important;
 }
 
-.editor-container>label{
-  color: var(--color-text);
+.one-line-input{
+  display: flex;
+}
+
+.one-line-input>input{
+flex: 1;
 }
 
 @media (max-width: 1000px) {
   .editor-container {
-    grid-column: 2 / span 6;
+    grid-column: 1 / span 8;
   }
 }
 

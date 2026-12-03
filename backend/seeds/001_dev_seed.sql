@@ -116,4 +116,74 @@ FROM (
 JOIN posts p ON p.slug = t.slug
 ON CONFLICT DO NOTHING;
 
+-- ------------------------------------------------------------------
+-- Reactions (one per user per post; none on the draft, since the app
+-- doesn't allow reacting to unpublished posts)
+-- ------------------------------------------------------------------
+INSERT INTO post_reactions (user_id, post_id, reaction_type)
+SELECT u.user_id, p.post_id, r.reaction_type
+FROM (
+  VALUES
+    ('reader@example.com', 'getting-started-with-react-hooks-a1b2c3', 'like'),
+    ('author@example.com', 'getting-started-with-react-hooks-a1b2c3', 'like'),
+    ('admin@example.com',  'getting-started-with-react-hooks-a1b2c3', 'like'),
+    ('reader@example.com', 'a-simple-weeknight-pasta-d4e5f6',         'like'),
+    ('admin@example.com',  'a-simple-weeknight-pasta-d4e5f6',         'dislike')
+    -- "My Morning Run Routine" is left without reactions to test zero counts
+) AS r(email, slug, reaction_type)
+JOIN users u ON u.email = r.email
+JOIN posts p ON p.slug  = r.slug
+ON CONFLICT (user_id, post_id) DO NOTHING;
+
+-- ------------------------------------------------------------------
+-- Comments (comments has no unique key, so NOT EXISTS keeps re-runs
+-- from inserting duplicates)
+-- ------------------------------------------------------------------
+INSERT INTO comments (post_id, user_id, content, created_at)
+SELECT p.post_id, u.user_id, c.content, c.created_at
+FROM (
+  VALUES
+    ('getting-started-with-react-hooks-a1b2c3', 'reader@example.com',
+     'Great intro! The useEffect part finally clicked for me.',
+     '2026-11-25 10:15+08'::timestamptz),
+    ('getting-started-with-react-hooks-a1b2c3', 'author@example.com',
+     'Glad it helped. I will cover custom hooks in a follow-up.',
+     '2026-11-25 11:02+08'::timestamptz),
+    ('a-simple-weeknight-pasta-d4e5f6', 'reader@example.com',
+     'Made this tonight and it took about twenty minutes.',
+     '2026-11-28 19:40+08'::timestamptz),
+    ('a-simple-weeknight-pasta-d4e5f6', 'admin@example.com',
+     'A pinch of chili flakes works well too.',
+     '2026-11-28 20:05+08'::timestamptz),
+    ('my-morning-run-routine-789abc', 'reader@example.com',
+     'Starting small is the right advice.',
+     '2026-11-29 09:30+08'::timestamptz)
+) AS c(slug, email, content, created_at)
+JOIN posts p ON p.slug  = c.slug
+JOIN users u ON u.email = c.email
+WHERE NOT EXISTS (
+  SELECT 1 FROM comments x
+  WHERE x.post_id = p.post_id
+    AND x.user_id = u.user_id
+    AND x.content = c.content
+);
+
+-- ------------------------------------------------------------------
+-- Optional: 12 extra comments on one post, for testing pagination.
+-- Delete this block if you don't need it.
+-- ------------------------------------------------------------------
+INSERT INTO comments (post_id, user_id, content, created_at)
+SELECT p.post_id,
+       u.user_id,
+       'Pagination test comment ' || n,
+       '2026-11-26 12:00+08'::timestamptz + make_interval(mins => n)
+FROM generate_series(1, 12) AS n, posts p, users u
+WHERE p.slug  = 'getting-started-with-react-hooks-a1b2c3'
+  AND u.email = 'reader@example.com'
+  AND NOT EXISTS (
+    SELECT 1 FROM comments x
+    WHERE x.post_id = p.post_id
+      AND x.content = 'Pagination test comment ' || n
+  );
+
 COMMIT;

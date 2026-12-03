@@ -27,27 +27,32 @@ function HorizontalCard({
       <div className="card-image">
         <img src={imageURL} />
       </div>
+
       <div className="card-text">
-        <h4>{categoryName}</h4>
+        <h4 className="text-category">{categoryName}</h4>
+
+        <Link to={`/post/${slug}`}>
+          <h3>{title}</h3>
+        </Link>
+
         <div className="card-title">
-          <Link to={`/post/${slug}`}>
-            <h3>{title}</h3>
-          </Link>
+          <h4>{author}</h4>
           <p>{formatDate(publishedDate)}</p>
         </div>
-        <h4>{author}</h4>
+
         <div className="card-content">
           <p>{excerpt}</p>
           <Link to={`/post/${slug}`}>
             <p>Read More</p>
           </Link>
-          <ReactionBar
-            className=""
-            LikeCount={LikeCount}
-            DislikeCount={DislikeCount}
-            CommentCount={CommentCount}
-          />
         </div>
+
+        <ReactionBar
+          className=""
+          LikeCount={LikeCount}
+          DislikeCount={DislikeCount}
+          CommentCount={CommentCount}
+        />
       </div>
     </div>
   );

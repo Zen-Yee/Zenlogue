@@ -1,4 +1,4 @@
-import * as reactionService from "../reaction.service.js";
+import * as reactionService from "./reaction.service.js";
 import { httpError } from "../../utils/httpError.js";
 import { isUuid, clean } from "../../utils/validators.js";
 

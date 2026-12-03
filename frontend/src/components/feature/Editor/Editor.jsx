@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { EditorContent } from "@tiptap/react";
 
 import Menubar from "./Menubar";
-import TagInput from "./TagInput"
+import TagInput from "./TagInput";
 import useCategories from "../../../hooks/useCategories";
 import usePostEditor from "../../../hooks/usePostEditor";
 
-import "./Editor.css";
+import './Editor.css'
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -25,11 +25,12 @@ function Editor({ post, isEdit, postId }) {
   const editor = usePostEditor(post);
 
   // Cover Image URL (placeholder)
-  const cover_image_url = "https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg";
+  const cover_image_url =
+    "https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg";
   ///Photo by <a href="https://unsplash.com/@pawel_czerwinski?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Pawel Czerwinski</a> on <a href="https://unsplash.com/photos/abstract-soft-pink-organic-shapes-flowing-gently-UIsNdetPKfE?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Unsplash</a>
 
   // Published
-  const [isPublished, setIsPublished] = useState(post?.status === "published")
+  const [isPublished, setIsPublished] = useState(post?.status === "published");
 
   // Tags
   const [tags, setTags] = useState(post?.tags ?? []);
@@ -42,7 +43,13 @@ function Editor({ post, isEdit, postId }) {
     if (!title.trim()) return console.error("Title is required");
     if (!categoryId) return console.error("Please select a category");
 
-    const body = { title, category_id: categoryId, content: editor.getJSON(), published: isPublished, tags};
+    const body = {
+      title,
+      category_id: categoryId,
+      content: editor.getJSON(),
+      published: isPublished,
+      tags,
+    };
 
     if (!isEdit) {
       body.cover_image_url = cover_image_url;
@@ -59,18 +66,25 @@ function Editor({ post, isEdit, postId }) {
     );
     if (!res.ok) return console.error("Failed to save post");
 
-    const saved = (await res.json()).postData;
-    navigate(saved.status === "published" ? `/post/${saved.slug}` : `/post/${saved.post_id}/edit`);
+    const saved = (await res.json()).data;
+    navigate(
+      saved.status === "published"
+        ? `/post/${saved.slug}`
+        : `/post/${saved.post_id}/edit`,
+    );
   };
 
   const handleCancel = () =>
-    navigate(isEdit && post.status === "published" ? `/post/${post.slug}` : "/");
+    navigate(
+      isEdit && post.status === "published" ? `/post/${post.slug}` : "/",
+    );
 
   return (
     <div className="editor-container">
-      <label>
-        Title : 
+      <label className="one-line-input">
+        <span className="field-label">Title : </span>
         <input
+          className="field-input"
           name="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -79,12 +93,18 @@ function Editor({ post, isEdit, postId }) {
 
       <label>
         Category :
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} disabled={loading}>
+        <select
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          disabled={loading}
+        >
           <option value="" disabled>
             Please Select
           </option>
           {categories.map((item) => (
-            <option key={item.category_id} value={item.category_id}>{item.name}</option>
+            <option key={item.category_id} value={item.category_id}>
+              {item.name}
+            </option>
           ))}
         </select>
       </label>
@@ -95,7 +115,7 @@ function Editor({ post, isEdit, postId }) {
       <EditorContent className="edit-space" editor={editor} />
 
       <label>
-        Published : 
+        Published :
         <input
           type="checkbox"
           checked={isPublished}

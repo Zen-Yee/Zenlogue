@@ -7,7 +7,7 @@ import { formatDate } from "../../utils/date";
 import { renderPostHTML } from "../../utils/tiptap";
 
 import TwelveGrid from "../../components/layout/TwelveGrid/TwelveGrid";
-// import ReactionBar from "../../components/ui/ReactionBar/ReactionBar";
+import ReactionBar from "../../components/ui/ReactionBar/ReactionBar";
 // import CommentsList from "../../components/features/Comments/CommentsList";
 
 import { useAuth } from "../../context/AuthContext";
@@ -25,8 +25,6 @@ function Displaypage() {
   const navigate = useNavigate();
 
   const isAuthor = post && user?.user_id === post.author_id;
-
-  console.log(post);
 
   const postContent = useMemo(() => {
     if (!post?.content) return "";

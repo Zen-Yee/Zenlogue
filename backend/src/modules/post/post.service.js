@@ -286,7 +286,7 @@ export const getCategoriesList = async () => {
   return result.rows;
 };
 
-export const getPostbyText = async (searchText, limit, offset) => {
+export const getPostbyText = async (q, limit, offset) => {
   // Escape % and _ so the user's text is matched literally
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 
@@ -306,7 +306,7 @@ export const getPostbyText = async (searchText, limit, offset) => {
            THEN u.display_name
            ELSE 'Deleted user'
       END AS author_name,
-      ${TAGS_SELECT}
+      ${TAGS_SELECT},
       COUNT(*) OVER()::int AS total
     FROM public.posts p
       JOIN public.users u ON u.user_id = p.author_id

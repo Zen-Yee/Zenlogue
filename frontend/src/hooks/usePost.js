@@ -3,16 +3,16 @@ import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-function usePost(slug) {
-
+function usePost(slug, id) {
   const [post, setPost] = useState(null);
   const [error, setError] = useState(null);
-  console.log(slug);
 
   useEffect(() => {
+    if (!slug || !id) return;
+
     const fetchPost = async () => {
       try {
-        const response = await axios.get(`${API_URL}/api/posts/${slug}`);
+        const response = await axios.get(slug ? `${API_URL}/api/posts/${slug}`: `${API_URL}/api/posts/${id}/edit`);
         setPost(response.data.data);
         setError(null);
       } catch (err) {

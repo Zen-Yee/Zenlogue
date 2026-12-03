@@ -113,7 +113,7 @@ export const searchPosts = async (req, res, next) => {
       return res.status(200).json({ success: true, data: [], total: 0, limit, offset });
     }
 
-    const { posts, total } = await postService.searchPublishedPosts(q, limit, offset);
+    const { posts, total } = await postService.getPostbyText(q, limit, offset);
 
     res.status(200).json({ success: true, data: posts, total, limit, offset });
   } catch (err) {

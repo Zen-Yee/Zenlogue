@@ -33,7 +33,7 @@ export default function App() {
               <Route index element={<Postpage />} />
               <Route path="create" element={<Editorpage />} />
               <Route path=":slug" element={<Displaypage />} />
-              <Route path=":slug/edit" element={<Editorpage />} />
+              <Route path=":id/edit" element={<Editorpage />} />
             </Route>
 
             <Route path="/error" element={<Errorpage />} />

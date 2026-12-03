@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { useParams } from "react-router";
 import Editor from "../../components/feature/Editor/Editor";
 import "./EditPost.css";
@@ -8,8 +7,9 @@ import usePost from "../../hooks/usePost";
 
 function EditPost() {
   const { slug } = useParams();
+  const { id } = useParams();
   const isEdit = Boolean(slug);
-  const { post } = slug ? usePost(slug):"";
+  const { post } = usePost(slug, id);
 
   if (isEdit && !post) return <p>Loading...</p>;
 
