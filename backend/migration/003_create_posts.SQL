@@ -24,7 +24,7 @@ CREATE TABLE posts (
     CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   content JSONB NOT NULL,
   content_text TEXT NOT NULL,
-  cover_image_url TEXT NOT NULL
+  cover_image_url TEXT NOT NULL DEFAULT 'https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg'
     CHECK (BTRIM(cover_image_url) <> ''),
   status VARCHAR(20) NOT NULL DEFAULT 'draft'
     CHECK (status IN ('draft', 'published', 'archived', 'removed')),

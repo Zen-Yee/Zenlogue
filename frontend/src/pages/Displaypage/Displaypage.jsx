@@ -85,11 +85,11 @@ function Displaypage() {
             dangerouslySetInnerHTML={{ __html: postContent }}
           />
         </div>
-        {/* <ReactionBar
+        <ReactionBar
           className="post-reaction  full-width"
-          LikeCount={post?.LikeCount}
-          DislikeCount={post?.DislikeCount}
-          CommentCount={post?.CommentCount} /> */}
+          LikeCount={post?.like_count}
+          DislikeCount={post?.dislike_count}
+           />
         {/* <CommentsList className="post-comments  full-width" /> */}
       </TwelveGrid>
     </div>

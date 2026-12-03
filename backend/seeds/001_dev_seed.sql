@@ -59,7 +59,7 @@ SELECT
     )
   ),
   s.heading || E'\n' || s.body,
-  '/images/default-cover.jpg',   -- keep in sync with DEFAULT_COVER_IMAGE_URL
+  'https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg',   -- keep in sync with DEFAULT_COVER_IMAGE_URL
   s.status,
   s.published_at
 FROM (

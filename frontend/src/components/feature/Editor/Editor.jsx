@@ -44,7 +44,7 @@ function Editor({ post, isEdit, postId }) {
 
     const body = { title, category_id: categoryId, content: editor.getJSON(), published: isPublished, tags};
 
-    if (!isEdit) {                    // placeholders: only send on create for now
+    if (!isEdit) {
       body.cover_image_url = cover_image_url;
     }
 

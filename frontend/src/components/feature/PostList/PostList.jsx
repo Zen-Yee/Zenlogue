@@ -20,6 +20,8 @@ function PostList({ posts, className = "" }) {
           authorID={post.author_id}
           author={post.author_name}
           tags={post.tags}
+          LikeCount={post.like_count}
+          DislikeCount={post.dislike_count}
         />
       ))}
     </div>

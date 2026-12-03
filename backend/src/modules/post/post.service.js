@@ -5,39 +5,48 @@ import { replacePostTags } from "../tags/tag.service.js";
 import { extractPlainText, generateSlug, TAGS_SELECT } from "./post.utils.js";
 
 export const findPublishedPosts = async (limit, offset, categorySlug) => {
-  const query = `
-    SELECT
-      p.post_id,
-      p.title,
-      p.slug,
-      LEFT(p.content_text, 200) AS excerpt,
-      p.cover_image_url,
-      p.published_at,
-      p.updated_at,
-      c.name AS category_name,
-      c.slug AS category_slug,
-      p.author_id,
-      CASE WHEN u.deleted_at IS NULL
-           THEN u.display_name
-           ELSE 'Deleted user'
-      END AS author_name,
-      ${TAGS_SELECT}
-    FROM public.posts p
-      JOIN public.users u ON u.user_id = p.author_id
-      JOIN public.categories c ON c.category_id = p.category_id
-    WHERE p.status = 'published'
-      AND p.deleted_at IS NULL
-      AND (
-        $1::text IS NULL
-        OR p.category_id = (
-          SELECT category_id FROM public.categories
-          WHERE slug = $1::text AND is_active
-        )
+const query = `
+  SELECT
+    p.post_id,
+    p.title,
+    p.slug,
+    LEFT(p.content_text, 200) AS excerpt,
+    p.cover_image_url,
+    p.published_at,
+    p.updated_at,
+    c.name AS category_name,
+    c.slug AS category_slug,
+    p.author_id,
+    CASE WHEN u.deleted_at IS NULL
+         THEN u.display_name
+         ELSE 'Deleted user'
+    END AS author_name,
+    ${TAGS_SELECT},
+    rc.like_count,
+    rc.dislike_count
+  FROM public.posts p
+    JOIN public.users u ON u.user_id = p.author_id
+    JOIN public.categories c ON c.category_id = p.category_id
+    CROSS JOIN LATERAL (
+      SELECT
+        COUNT(*) FILTER (WHERE r.reaction_type = 'like')::int    AS like_count,
+        COUNT(*) FILTER (WHERE r.reaction_type = 'dislike')::int AS dislike_count
+      FROM public.post_reactions r
+      WHERE r.post_id = p.post_id
+    ) rc
+  WHERE p.status = 'published'
+    AND p.deleted_at IS NULL
+    AND (
+      $1::text IS NULL
+      OR p.category_id = (
+        SELECT category_id FROM public.categories
+        WHERE slug = $1::text AND is_active
       )
-    ORDER BY p.published_at DESC, p.post_id DESC
-    LIMIT $2
-    OFFSET $3
-  `;
+    )
+  ORDER BY p.published_at DESC, p.post_id DESC
+  LIMIT $2
+  OFFSET $3
+`;
 
   const result = await db.query(query, [categorySlug, limit, offset]);
   return result.rows;
@@ -51,9 +60,11 @@ export const findPostById = async (postID) => {
         p.title, 
         p.slug,
         p.content,
+        p.status,
         p.cover_image_url, 
         p.published_at, 
         p.updated_at,
+        p.category_id,
         c.name AS category_name,
         c.slug AS category_slug,
         p.author_id, 
@@ -86,10 +97,19 @@ export const findPublishedPostBySlug = async (postSlug) => {
             THEN u.display_name
             ELSE 'Deleted user'
         END AS author_name,
-        ${TAGS_SELECT}
+        ${TAGS_SELECT},
+        rc.like_count,
+        rc.dislike_count
       FROM public.posts p
         JOIN public.users u ON u.user_id = p.author_id
         JOIN public.categories c ON c.category_id = p.category_id
+        CROSS JOIN LATERAL (
+          SELECT
+            COUNT(*) FILTER (WHERE r.reaction_type = 'like')::int    AS like_count,
+            COUNT(*) FILTER (WHERE r.reaction_type = 'dislike')::int AS dislike_count
+            FROM public.post_reactions r
+            WHERE r.post_id = p.post_id
+          ) rc
       WHERE p.slug = $1
         AND p.status = 'published'
         AND p.deleted_at IS NULL
@@ -328,3 +348,4 @@ export const updatePublish = async (postId, publish) => {
   if (result.rowCount === 0) throw httpError(404, "Post not found");
   return findPostById(postId);
 };
+

@@ -5,7 +5,8 @@
 CREATE TABLE post_reactions (
   user_id       UUID        NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
   post_id       UUID        NOT NULL REFERENCES posts(post_id) ON DELETE CASCADE,
-  reaction_type VARCHAR(10) NOT NULL,           -- e.g. 'like', 'heart', 'fire'
+  reaction_type VARCHAR(10) NOT NULL
+    CHECK (reaction_type IN ('like', 'dislike')), 
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (user_id, post_id)                -- one reaction per user per post
 );

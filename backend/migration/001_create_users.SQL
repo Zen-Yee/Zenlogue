@@ -21,7 +21,7 @@ CREATE TABLE users (
   password_hash TEXT NOT NULL,
   display_name  VARCHAR(100) NOT NULL,
   bio           TEXT,
-  avatar_url    TEXT,
+  avatar_url    TEXT DEFAULT 'https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/avatars/user.png',
   role VARCHAR(20) NOT NULL DEFAULT 'user'
     CHECK (role IN ('user', 'author', 'admin')),
   status        VARCHAR(20) NOT NULL DEFAULT 'active'
