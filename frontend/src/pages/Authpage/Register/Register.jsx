@@ -1,4 +1,3 @@
-// Register.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -6,7 +5,6 @@ import { Link } from "react-router-dom";
 import InputText from "../../../components/ui/InputText/InputText";
 import Spinner from "../../../components/ui/Spinner/Spinner";
 import AuthForm from "../AuthForm/AuthForm";
-import "./Register.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 

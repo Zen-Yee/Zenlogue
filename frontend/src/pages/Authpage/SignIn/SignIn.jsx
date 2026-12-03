@@ -6,7 +6,6 @@ import InputText from "../../../components/ui/InputText/InputText";
 import Spinner from "../../../components/ui/Spinner/Spinner";
 import AuthForm from "../AuthForm/AuthForm";
 
-
 const API_URL = import.meta.env.VITE_API_URL;
 
 function SignIn() {
