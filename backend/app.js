@@ -6,7 +6,8 @@ import cookieParser from "cookie-parser";
 import authRouter from './src/modules/auth/auth.routes.js';
 import postRouter from './src/modules/post/post.routes.js';
 import reactionRouter from './src/modules/reaction/reaction.routes.js';
-// import commentRouter from './src/modules/comment/comment.routes.js';
+import commentRouter from './src/modules/comment/comment.routes.js';
+import postCommentRouter from './src/modules/comment/comment.routes.js';
 import errorMiddleware from './src/middleware/error.middleware.js';
 
 dotenv.config(); // loads environment variables from .env file
@@ -24,8 +25,9 @@ app.use(cors({
 // Mounting routes
 app.use('/api/auth', authRouter); // Log in, Log out, Register
 app.use('/api/posts/:id/reaction', reactionRouter); // fetch posts
-app.use('/api/posts', postRouter); // fetch posts
-// app.use('/api/comment', commentRouter); // fetch comments
+app.use("/api/posts/:id/comments", postCommentRouter);
+app.use("/api/posts", postRouter);
+app.use("/api/comments", commentRouter);
 
 app.use(errorMiddleware);
 

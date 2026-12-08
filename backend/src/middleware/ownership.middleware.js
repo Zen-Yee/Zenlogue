@@ -13,11 +13,11 @@ import { isUuid } from "../utils/validators.js";
 
 export const requireOwnership = (
   findResource,
-  { ownerField = "author_id", attachAs = "resource" } = {}
+  { ownerField = "author_id", attachAs = "resource", paramName = "id"  } = {}
 ) => {
   return async (req, res, next) => {
     try {
-      const { id } = req.params;
+      const { id } = req.params[paramName];
       if (!isUuid(id)) return next(httpError(404, "Not found"));
 
       const resource = await findResource(id);
