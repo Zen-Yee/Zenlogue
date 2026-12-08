@@ -30,3 +30,14 @@ export const setUserReaction = async (postId, userId, reactionType) => {
     return result.rows[0]?.reaction_type ?? null;
 };
 
+export const removeUserReaction = async (postId, userId) => {
+
+    const result = await db.query(
+        `DELETE FROM public.post_reactions
+        WHERE  user_id = $1 AND post_id = $2`,
+        [userId, postId]
+    );
+    if (result.rowCount === 0) throw httpError(404, "Reaction not found");
+    return result.rowCount;
+};
+

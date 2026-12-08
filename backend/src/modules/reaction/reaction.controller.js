@@ -38,3 +38,19 @@ export const setReaction = async (req, res, next) => {
         next(err);
     }
 };
+
+export const removeReaction = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        if (!isUuid(id)) return next(httpError(404, "Not found"));
+
+        await reactionService.removeUserReaction(req.user.userId, id);
+
+        res.status(200).json({
+            success: true,
+            data: "Reaction removed",
+        });
+    } catch (err) {
+        next(err);
+    }
+};
