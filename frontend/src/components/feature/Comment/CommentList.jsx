@@ -1,18 +1,16 @@
-import React from "react";
 import "./CommentList.css";
-import allComments from "../../../data/comment";
 import CommentCards from "./CommentCard";
 
-function CommentList({ postid }) {
-  const comments = allComments.filter((c) => c.postid === postid);
+function CommentList({ classname="", comments }) {
   return (
-    <div className="comment-list">
+    <div className={`comment-list ${classname}`}>
       <h3>Comments</h3>
       {comments.map((x) => (
         <CommentCards
-          author={x.author}
+          username={x.author_name}
           content={x.content}
-          lastupdated={x.lastupdated}
+          lastUpdated={x.updated_at}
+          imageURL={x.avatar_url}
         />
       ))}
     </div>

@@ -19,7 +19,6 @@ function HorizontalCard({
   author,
   tags,
   LikeCount = 0,
-  DislikeCount = 0,
   CommentCount = 0,
 }) {
   return (
@@ -48,9 +47,10 @@ function HorizontalCard({
         </div>
 
         <ReactionBar
+          postId={id}
+          slug={slug}
           className=""
           LikeCount={LikeCount}
-          DislikeCount={DislikeCount}
           CommentCount={CommentCount}
         />
       </div>

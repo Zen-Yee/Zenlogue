@@ -8,10 +8,11 @@ import { renderPostHTML } from "../../utils/tiptap";
 
 import TwelveGrid from "../../components/layout/TwelveGrid/TwelveGrid";
 import ReactionBar from "../../components/ui/ReactionBar/ReactionBar";
-// import CommentsList from "../../components/features/Comments/CommentsList";
+import CommentsList from "../../components/features/Comments/CommentsList";
 
 import { useAuth } from "../../context/AuthContext";
 import usePost from "../../hooks/usePost";
+import useComments from "../../hooks/useComments";
 
 import "./Displaypage.css";
 
@@ -21,6 +22,7 @@ function Displaypage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const { post } = usePost(slug);
+  const { comments } = post ? useComments(post.post_id):null;
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -86,9 +88,11 @@ function Displaypage() {
         <ReactionBar
           className="post-reaction  full-width"
           LikeCount={post?.like_count}
-          DislikeCount={post?.dislike_count}
-           />
-        {/* <CommentsList className="post-comments  full-width" /> */}
+        />
+        <CommentsList
+          className="post-comments full-width"
+          comments={comments}
+        />
       </TwelveGrid>
     </div>
   );

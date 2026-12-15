@@ -1,6 +1,6 @@
 import db from "../../config/pool.js";
 
-export const getCommentsByPost = async (postId, cursor, limit = 20) => {
+export const getCommentsByPost = async (postId, cursor, limit = 10) => {
 
   const query =
     `SELECT

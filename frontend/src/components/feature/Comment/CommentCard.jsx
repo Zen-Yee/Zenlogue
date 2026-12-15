@@ -1,16 +1,16 @@
 import React from "react";
 import "./CommentCard.css";
 
-function CommentCards(props) {
+function CommentCards({username, content, lastUpdated, imageURL}) {
   return (
     <div className="comment-card">
       <div className="comment-author">
-        <img src="https://picsum.photos" alt="" />
-        <h4>{props.author}</h4>
+        <img src={imageURL} alt="User profile picture" />
+        <h4>{username}</h4>
       </div>
       <div>
-        <p>{props.content}</p>
-        <p>{props.lastupdated}</p>
+        <p>{content}</p>
+        <p>{lastUpdated}</p>
       </div>
     </div>
   );
