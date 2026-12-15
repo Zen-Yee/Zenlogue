@@ -4,8 +4,8 @@ import * as reactionController from "./reaction.controller.js";
 
 const router = express.Router({ mergeParams: true });
 
-router.get("/",authMiddleware, reactionController.getMyReaction);
-router.post("/",authMiddleware, reactionController.setReaction);
-router.delete("/",authMiddleware, reactionController.removeReaction);
+router.get("/",authMiddleware, reactionController.getLikeStatus);
+router.post("/",authMiddleware, reactionController.like);
+router.delete("/",authMiddleware, reactionController.unlike);
 
 export default router;

@@ -5,7 +5,7 @@ import { replacePostTags } from "../tags/tag.service.js";
 import { extractPlainText, generateSlug, TAGS_SELECT } from "./post.utils.js";
 
 export const findPublishedPosts = async (limit, offset, categorySlug) => {
-const query = `
+  const query = `
   SELECT
     p.post_id,
     p.title,
@@ -22,18 +22,15 @@ const query = `
          ELSE 'Deleted user'
     END AS author_name,
     ${TAGS_SELECT},
-    rc.like_count,
-    rc.dislike_count
+     lk.like_count
   FROM public.posts p
     JOIN public.users u ON u.user_id = p.author_id
     JOIN public.categories c ON c.category_id = p.category_id
-    CROSS JOIN LATERAL (
-      SELECT
-        COUNT(*) FILTER (WHERE r.reaction_type = 'like')::int    AS like_count,
-        COUNT(*) FILTER (WHERE r.reaction_type = 'dislike')::int AS dislike_count
-      FROM public.post_reactions r
-      WHERE r.post_id = p.post_id
-    ) rc
+  CROSS JOIN LATERAL (
+    SELECT COUNT(*)::int AS like_count
+    FROM public.post_likes l
+    WHERE l.post_id = p.post_id
+    ) lk
   WHERE p.status = 'published'
     AND p.deleted_at IS NULL
     AND (
@@ -98,18 +95,15 @@ export const findPublishedPostBySlug = async (postSlug) => {
             ELSE 'Deleted user'
         END AS author_name,
         ${TAGS_SELECT},
-        rc.like_count,
-        rc.dislike_count
+        lk.like_count
       FROM public.posts p
         JOIN public.users u ON u.user_id = p.author_id
         JOIN public.categories c ON c.category_id = p.category_id
-        CROSS JOIN LATERAL (
-          SELECT
-            COUNT(*) FILTER (WHERE r.reaction_type = 'like')::int    AS like_count,
-            COUNT(*) FILTER (WHERE r.reaction_type = 'dislike')::int AS dislike_count
-            FROM public.post_reactions r
-            WHERE r.post_id = p.post_id
-          ) rc
+      CROSS JOIN LATERAL (
+        SELECT COUNT(*)::int AS like_count
+        FROM public.post_likes l
+        WHERE l.post_id = p.post_id
+        ) lk
       WHERE p.slug = $1
         AND p.status = 'published'
         AND p.deleted_at IS NULL
