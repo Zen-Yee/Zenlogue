@@ -12,7 +12,6 @@ import CommentsList from "../../components/features/Comments/CommentsList";
 
 import { useAuth } from "../../context/AuthContext";
 import usePost from "../../hooks/usePost";
-import useComments from "../../hooks/useComments";
 
 import "./Displaypage.css";
 
@@ -22,7 +21,6 @@ function Displaypage() {
   const { slug } = useParams();
   const { user } = useAuth();
   const { post } = usePost(slug);
-  const { comments } = post ? useComments(post.post_id):null;
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
@@ -91,7 +89,7 @@ function Displaypage() {
         />
         <CommentsList
           className="post-comments full-width"
-          comments={comments}
+          postId={post.post_id}
         />
       </TwelveGrid>
     </div>

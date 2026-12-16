@@ -1,7 +1,7 @@
 import React from "react";
 import "./CommentCard.css";
 
-function CommentCards({username, content, lastUpdated, imageURL}) {
+function CommentCard({username, content, lastUpdated, imageURL}) {
   return (
     <div className="comment-card">
       <div className="comment-author">
@@ -16,4 +16,4 @@ function CommentCards({username, content, lastUpdated, imageURL}) {
   );
 }
 
-export default CommentCards;
+export default CommentCard;

@@ -1,4 +1,4 @@
--- Migration: 007_create_post_likes
+-- Migration: 006_create_post_likes
 -- Created: 2026-10-12
 -- Depends on: 001_create_users, 003_create_posts
 

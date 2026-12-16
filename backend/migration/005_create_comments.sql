@@ -1,4 +1,4 @@
--- Migration: 006_create_comments
+-- Migration: 005_create_comments
 -- Created: 2026-10-12
 -- Depends on: 001_create_users, 003_create_posts
  
