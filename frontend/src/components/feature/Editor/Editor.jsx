@@ -4,6 +4,7 @@ import { EditorContent } from "@tiptap/react";
 
 import Menubar from "./Menubar";
 import TagInput from "./TagInput";
+import CoverImageUploader from "./CoverImageUploader"
 import useCategories from "../../../hooks/useCategories";
 import usePostEditor from "../../../hooks/usePostEditor";
 
@@ -24,10 +25,11 @@ function Editor({ post, isEdit, postId }) {
   // Content
   const editor = usePostEditor(post);
 
-  // Cover Image URL (placeholder)
-  const cover_image_url =
-    "https://nfanpsvguulrqlbujdjb.supabase.co/storage/v1/object/public/post-images/pawel-czerwinski-UIsNdetPKfE-unsplash.jpg";
-  ///Photo by <a href="https://unsplash.com/@pawel_czerwinski?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Pawel Czerwinski</a> on <a href="https://unsplash.com/photos/abstract-soft-pink-organic-shapes-flowing-gently-UIsNdetPKfE?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText">Unsplash</a>
+  // Cover Image URL
+  const [uploading, setUploading] = useState(false);
+  const [coverImageUrl, setCoverImageUrl] = useState(
+    post?.cover_image_url || null
+  );
 
   // Published
   const [isPublished, setIsPublished] = useState(post?.status === "published");
@@ -49,11 +51,8 @@ function Editor({ post, isEdit, postId }) {
       content: editor.getJSON(),
       published: isPublished,
       tags,
+      cover_image_url:coverImageUrl
     };
-
-    if (!isEdit) {
-      body.cover_image_url = cover_image_url;
-    }
 
     const res = await fetch(
       isEdit ? `${API_URL}/api/posts/${postId}` : `${API_URL}/api/posts`,
@@ -81,6 +80,14 @@ function Editor({ post, isEdit, postId }) {
 
   return (
     <div className="editor-container">
+
+      <CoverImageUploader
+        initialPreviewUrl={coverImageUrl}
+        onUploadSuccess={(url) => setCoverImageUrl(url)}
+        onRemove={() => setCoverImageUrl(null)}
+        onUploadingChange={setUploading} 
+      />
+
       <label className="one-line-input">
         <span className="field-label">Title : </span>
         <input
@@ -124,7 +131,7 @@ function Editor({ post, isEdit, postId }) {
       </label>
 
       <button onClick={handleCancel}>Cancel</button>
-      <button onClick={handleSubmit}>Submit</button>
+      <button onClick={handleSubmit} disabled={uploading}>Submit</button>
     </div>
   );
 }
